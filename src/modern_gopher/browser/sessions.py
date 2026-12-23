@@ -183,7 +183,7 @@ class SessionManager:
                     session_name = (
                         f"{hostname} - {datetime.fromtimestamp(current_time).strftime('%H:%M')}"
                     )
-                except:
+                except Exception:
                     pass
 
         # Create session object
@@ -330,7 +330,6 @@ class SessionManager:
 
         # Sort by last used time and keep only the most recent ones
         sessions_by_time = sorted(self.sessions.values(), key=lambda s: s.last_used, reverse=True)
-        sessions_to_keep = sessions_by_time[: self.max_sessions]
         sessions_to_remove = sessions_by_time[self.max_sessions :]
 
         # Remove old sessions

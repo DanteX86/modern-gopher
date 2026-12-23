@@ -7,7 +7,7 @@ and can be discovered by the plugin manager.
 
 import logging
 from collections import defaultdict
-from typing import Any, Dict, List, Optional, Type
+from typing import Dict, List, Optional, Type
 
 from modern_gopher.core.types import GopherItemType
 

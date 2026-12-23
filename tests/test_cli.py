@@ -3,10 +3,8 @@
 Tests for the CLI interface.
 """
 
-import os
 import tempfile
-from io import StringIO
-from unittest.mock import MagicMock, Mock, patch
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -17,7 +15,6 @@ from modern_gopher.cli import (
     display_gopher_items,
     main,
     parse_args,
-    setup_common_args,
 )
 from modern_gopher.core.protocol import GopherProtocolError
 from modern_gopher.core.types import GopherItem, GopherItemType

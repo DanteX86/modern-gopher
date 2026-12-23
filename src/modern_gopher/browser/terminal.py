@@ -6,25 +6,22 @@ Gopher resources using prompt_toolkit.
 """
 
 import logging
-import os
 import sys
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple
-from urllib.parse import urljoin
 
 try:
     from prompt_toolkit import Application
-    from prompt_toolkit.filters import has_focus
-    from prompt_toolkit.formatted_text import HTML
     from prompt_toolkit.key_binding import KeyBindings
-    from prompt_toolkit.layout import FormattedTextControl, HSplit, Layout, VSplit, Window
+    from prompt_toolkit.layout import FormattedTextControl, HSplit, Layout, Window
     from prompt_toolkit.shortcuts import input_dialog
     from prompt_toolkit.styles import Style
     from prompt_toolkit.validation import ValidationError, Validator
-    from prompt_toolkit.widgets import Frame, Label, TextArea
+    from prompt_toolkit.widgets import Label, TextArea
 except ImportError:
     print(
-        "Error: The 'prompt_toolkit' package is required. Please install it with 'pip install prompt_toolkit'."
+        "Error: The 'prompt_toolkit' package is required. "
+        "Please install it with 'pip install prompt_toolkit'."
     )
     sys.exit(1)
 
@@ -35,7 +32,7 @@ from modern_gopher.content.html_renderer import render_html_to_text
 from modern_gopher.core.client import GopherClient
 from modern_gopher.core.protocol import GopherProtocolError
 from modern_gopher.core.types import GopherItem, GopherItemType
-from modern_gopher.core.url import GopherURL, parse_gopher_url
+from modern_gopher.core.url import parse_gopher_url
 from modern_gopher.keybindings import KeyBindingManager, KeyContext
 
 # Set up logging
@@ -462,20 +459,6 @@ class GopherBrowser:
 
         return kb
 
-    def handle_list_click(self, event):
-        """Handle mouse clicks on the directory list."""
-        # Calculate which item was clicked based on the line
-        clicked_index = event.position.y
-
-        if 0 <= clicked_index < len(self.current_items):
-            # Update selection
-            self.selected_index = clicked_index
-            self.update_display()
-
-            # If double-clicked, open the item
-            if event.event_type == MouseEventType.MOUSE_UP and event.click_count == 2:
-                self.open_selected_item()
-
     def toggle_bookmark(self):
         """Toggle bookmark for the current URL."""
         if not self.current_url:
@@ -765,7 +748,7 @@ class GopherBrowser:
                 return "🔊"
             else:
                 return "❓"
-        except:
+        except Exception:
             # Fallback to text representations if Unicode fails
             icon_map = {
                 GopherItemType.DIRECTORY: "[DIR]",

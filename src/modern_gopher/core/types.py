@@ -9,7 +9,7 @@ import logging
 import mimetypes
 import os
 from enum import Enum
-from typing import Dict, List, NamedTuple, Optional, Tuple
+from typing import List, NamedTuple, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -264,7 +264,10 @@ class GopherItem(NamedTuple):
         Returns:
             A formatted line suitable for inclusion in a Gopher menu
         """
-        return f"{self.item_type.value}{self.display_string}\t{self.selector}\t{self.host}\t{self.port}"
+        return (
+            f"{self.item_type.value}{self.display_string}\t{self.selector}"
+            f"\t{self.host}\t{self.port}"
+        )
 
 
 def parse_gopher_directory(data: bytes) -> List[GopherItem]:

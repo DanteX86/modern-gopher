@@ -3,12 +3,10 @@
 Tests for Gopher client implementation.
 """
 
-import json
 import os
 import tempfile
 from datetime import datetime, timedelta
-from io import BytesIO
-from unittest.mock import MagicMock, Mock, mock_open, patch
+from unittest.mock import patch
 
 import pytest
 

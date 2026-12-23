@@ -8,7 +8,7 @@ according to RFC 1436.
 import logging
 import socket
 import ssl
-from typing import BinaryIO, Iterator, List, Optional, Tuple, Union
+from typing import BinaryIO, Iterator, Optional
 
 # Constants
 DEFAULT_GOPHER_PORT = 70

@@ -196,7 +196,7 @@ class TestCLIIntegration:
 
         from unittest.mock import Mock
 
-        from modern_gopher.cli import cmd_get, parse_args
+        from modern_gopher.cli import cmd_get
 
         # Create mock args for get command
         args = Mock()

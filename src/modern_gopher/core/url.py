@@ -6,9 +6,8 @@ RFC 1436 and common modern extensions to the format.
 """
 
 import logging
-import re
-from typing import Any, Dict, Optional, Tuple
-from urllib.parse import parse_qs, unquote, urlparse
+from typing import Optional, Tuple
+from urllib.parse import urlparse
 
 from .protocol import DEFAULT_GOPHER_PORT
 from .types import GopherItemType

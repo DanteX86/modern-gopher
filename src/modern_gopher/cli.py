@@ -10,11 +10,9 @@ import argparse
 import logging
 import os
 import sys
-from pathlib import Path
-from typing import Any, Dict, List, Optional, Union
+from typing import List
 
 try:
-    import rich
     from rich.console import Console
     from rich.logging import RichHandler
     from rich.markdown import Markdown
@@ -31,10 +29,10 @@ from modern_gopher.browser.sessions import SessionManager
 from modern_gopher.browser.terminal import launch_browser
 from modern_gopher.config import ModernGopherConfig, get_config
 from modern_gopher.core.client import GopherClient
-from modern_gopher.core.protocol import DEFAULT_GOPHER_PORT, GopherProtocolError
-from modern_gopher.core.types import GopherItem, GopherItemType
-from modern_gopher.core.url import GopherURL, parse_gopher_url
-from modern_gopher.keybindings import KeyBindingManager, KeyContext
+from modern_gopher.core.protocol import GopherProtocolError
+from modern_gopher.core.types import GopherItem
+from modern_gopher.core.url import parse_gopher_url
+from modern_gopher.keybindings import KeyBindingManager
 
 # Initialize rich console
 console = Console()
@@ -156,7 +154,8 @@ def cmd_keybindings_list(args: argparse.Namespace) -> int:
             console.print("❌ File does not exist (using defaults)", style="yellow")
 
         console.print(
-            "\n[dim]To customize keybindings, edit the file above or use the browser's help (H key)[/dim]"
+            "\n[dim]To customize keybindings, edit the file above "
+            "or use the browser's help (H key)[/dim]"
         )
 
         return 0

@@ -9,10 +9,9 @@ import hashlib
 import json
 import logging
 import os
-import tempfile
 from datetime import datetime, timedelta
 from io import BytesIO
-from typing import Any, BinaryIO, Dict, Iterator, List, Optional, Tuple, Union
+from typing import Any, Dict, List, Optional, Union
 
 from .protocol import DEFAULT_GOPHER_PORT, request_gopher_resource, save_gopher_resource
 from .types import GopherItem, GopherItemType, parse_gopher_directory

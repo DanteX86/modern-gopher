@@ -6,15 +6,11 @@ This test suite covers the GopherBrowser class and HistoryManager
 to improve test coverage from 16% to 60%+.
 """
 
-import os
-import tempfile
-from pathlib import Path
-from unittest.mock import MagicMock, Mock, patch
+from unittest.mock import Mock, patch
 
 import pytest
 
 from modern_gopher.browser.terminal import GopherBrowser, HistoryManager
-from modern_gopher.config import ModernGopherConfig
 from modern_gopher.core.types import GopherItem, GopherItemType
 
 

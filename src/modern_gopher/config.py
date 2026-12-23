@@ -9,7 +9,7 @@ and application configuration.
 import logging
 import os
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple, Union
 
@@ -382,7 +382,7 @@ class ModernGopherConfig:
                     elif not isinstance(value, bool):
                         try:
                             bool(value)
-                        except:
+                        except Exception:
                             return False, f"Cannot convert '{value}' to boolean"
 
                 elif expected_type in (int, float):

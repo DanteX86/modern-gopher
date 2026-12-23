@@ -12,12 +12,12 @@ import logging
 import os
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any, Dict, Optional, Tuple, Union
 
 from modern_gopher.core.types import GopherItem, GopherItemType
 
 from .base import BasePlugin, ContentProcessor, ItemTypeHandler, ProtocolExtension
-from .registry import PluginRegistry, get_registry
+from .registry import get_registry
 
 logger = logging.getLogger(__name__)
 

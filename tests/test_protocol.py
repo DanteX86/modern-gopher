@@ -4,9 +4,8 @@ Tests for Gopher protocol implementation.
 """
 
 import socket
-import ssl
 from io import BytesIO
-from unittest.mock import MagicMock, Mock, patch
+from unittest.mock import Mock, patch
 
 import pytest
 

@@ -9,12 +9,11 @@ in the Modern Gopher browser.
 import os
 import sys
 import unittest
-from unittest.mock import MagicMock, patch
 
 # Add the src directory to the path for testing
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from modern_gopher.content.html_renderer import HTMLRenderer, render_html_to_text
+from modern_gopher.content.html_renderer import HTMLRenderer, render_html_to_text  # noqa: E402
 
 
 class TestHTMLRenderer(unittest.TestCase):
@@ -56,7 +55,7 @@ class TestHTMLRenderer(unittest.TestCase):
         <html>
             <body>
                 <h1>Links Test</h1>
-                <p>Visit <a href="gopher://example.com">Example Gopher</a> or 
+                <p>Visit <a href="gopher://example.com">Example Gopher</a> or
                 <a href="https://web.example.com" title="Web Site">Example Web</a>.</p>
             </body>
         </html>
