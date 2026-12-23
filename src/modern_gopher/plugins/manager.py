@@ -62,7 +62,10 @@ class PluginManager:
     def _get_default_config(self) -> Dict[str, Any]:
         """Get default plugin configuration."""
         return {
+            # Empty means every plugin; otherwise only the listed ones.
             "enabled_plugins": [],
+            # Always off, even when also listed above.
+            "disabled_plugins": [],
             "plugin_settings": {},
             "auto_load_plugins": True,
             "plugin_paths": [str(self.plugins_dir)],
@@ -166,7 +169,6 @@ class PluginManager:
     def _configure_plugins(self) -> None:
         """Configure all registered plugins with their settings."""
         plugin_settings = self._config.get("plugin_settings", {})
-        enabled_plugins = set(self._config.get("enabled_plugins", []))
 
         for plugin_name, plugin in self.registry.get_all_plugins().items():
             # Configure plugin if settings exist
@@ -177,20 +179,29 @@ class PluginManager:
                     logger.error(f"Failed to configure plugin {plugin_name}: {e}")
 
             # Enable/disable plugin based on configuration
-            if enabled_plugins:
-                if plugin_name in enabled_plugins:
+            try:
+                if self._is_enabled_in_config(plugin_name):
                     plugin.enable()
                 else:
                     plugin.disable()
-            else:
-                # If no explicit enabled list, enable all plugins by default
-                plugin.enable()
+            except Exception as e:
+                logger.error(f"Failed to enable or disable plugin {plugin_name}: {e}")
+                # Leave it off so a half-started plugin never handles content
+                plugin._enabled = False
+                continue
 
             # Initialize plugin
             try:
                 plugin.initialize()
             except Exception as e:
                 logger.error(f"Failed to initialize plugin {plugin_name}: {e}")
+
+    def _is_enabled_in_config(self, plugin_name: str) -> bool:
+        """Check whether the configuration turns a plugin on."""
+        if plugin_name in self._config.get("disabled_plugins", []):
+            return False
+        enabled_plugins = self._config.get("enabled_plugins", [])
+        return not enabled_plugins or plugin_name in enabled_plugins
 
     def process_content(
         self,
@@ -273,9 +284,13 @@ class PluginManager:
             plugin.enable()
 
             # Update configuration
-            enabled_plugins = set(self._config.get("enabled_plugins", []))
-            enabled_plugins.add(plugin_name)
-            self._config["enabled_plugins"] = list(enabled_plugins)
+            self._config["disabled_plugins"] = [
+                name for name in self._config.get("disabled_plugins", []) if name != plugin_name
+            ]
+            # Only extend an existing list: starting one would turn off all other plugins
+            enabled_plugins = self._config.get("enabled_plugins", [])
+            if enabled_plugins and plugin_name not in enabled_plugins:
+                self._config["enabled_plugins"] = [*enabled_plugins, plugin_name]
             self.save_configuration()
 
             logger.info(f"Enabled plugin: {plugin_name}")
@@ -289,9 +304,10 @@ class PluginManager:
             plugin.disable()
 
             # Update configuration
-            enabled_plugins = set(self._config.get("enabled_plugins", []))
-            enabled_plugins.discard(plugin_name)
-            self._config["enabled_plugins"] = list(enabled_plugins)
+            # Leave enabled_plugins alone: emptying it would turn on every other plugin
+            disabled_plugins = self._config.get("disabled_plugins", [])
+            if plugin_name not in disabled_plugins:
+                self._config["disabled_plugins"] = [*disabled_plugins, plugin_name]
             self.save_configuration()
 
             logger.info(f"Disabled plugin: {plugin_name}")
@@ -308,7 +324,8 @@ class PluginManager:
                 # Update configuration
                 if "plugin_settings" not in self._config:
                     self._config["plugin_settings"] = {}
-                self._config["plugin_settings"][plugin_name] = config
+                saved = self._config["plugin_settings"].get(plugin_name, {})
+                self._config["plugin_settings"][plugin_name] = {**saved, **config}
                 self.save_configuration()
 
                 logger.info(f"Configured plugin: {plugin_name}")
