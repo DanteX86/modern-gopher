@@ -6,30 +6,30 @@ This module tests the Beautiful Soup HTML renderer integration
 in the Modern Gopher browser.
 """
 
-import unittest
-from unittest.mock import patch, MagicMock
-import sys
 import os
+import sys
+import unittest
+from unittest.mock import MagicMock, patch
 
 # Add the src directory to the path for testing
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from modern_gopher.content.html_renderer import HTMLRenderer, render_html_to_text
 
 
 class TestHTMLRenderer(unittest.TestCase):
     """Test cases for the HTMLRenderer class."""
-    
+
     def setUp(self):
         """Set up test fixtures."""
         self.renderer = HTMLRenderer()
-    
+
     def test_renderer_initialization(self):
         """Test HTMLRenderer initialization."""
         self.assertIsNotNone(self.renderer.console)
         self.assertEqual(self.renderer.links, [])
         self.assertEqual(self.renderer.images, [])
-    
+
     def test_simple_html_rendering(self):
         """Test rendering of simple HTML content."""
         html = """
@@ -41,15 +41,15 @@ class TestHTMLRenderer(unittest.TestCase):
             </body>
         </html>
         """
-        
+
         rendered, links = self.renderer.render_html(html)
-        
+
         # Check that content is rendered
         self.assertIn("📄 Test Page", rendered)
         self.assertIn("🏷️  Hello World", rendered)
         self.assertIn("This is a test paragraph.", rendered)
         self.assertEqual(links, [])
-    
+
     def test_html_with_links(self):
         """Test HTML rendering with link extraction."""
         html = """
@@ -61,24 +61,24 @@ class TestHTMLRenderer(unittest.TestCase):
             </body>
         </html>
         """
-        
+
         rendered, links = self.renderer.render_html(html)
-        
+
         # Check link extraction
         self.assertEqual(len(links), 2)
-        self.assertEqual(links[0]['url'], 'gopher://example.com')
-        self.assertEqual(links[0]['text'], 'Example Gopher')
-        self.assertEqual(links[1]['url'], 'https://web.example.com')
-        self.assertEqual(links[1]['text'], 'Example Web')
-        self.assertEqual(links[1]['title'], 'Web Site')
-        
+        self.assertEqual(links[0]["url"], "gopher://example.com")
+        self.assertEqual(links[0]["text"], "Example Gopher")
+        self.assertEqual(links[1]["url"], "https://web.example.com")
+        self.assertEqual(links[1]["text"], "Example Web")
+        self.assertEqual(links[1]["title"], "Web Site")
+
         # Check link numbering in rendered text
         self.assertIn("Example Gopher[1]", rendered)
         self.assertIn("Example Web[2]", rendered)
         self.assertIn("🔗 Links:", rendered)
         self.assertIn("[1] Example Gopher", rendered)
         self.assertIn("→ gopher://example.com", rendered)
-    
+
     def test_html_with_images(self):
         """Test HTML rendering with image placeholders."""
         html = """
@@ -90,16 +90,16 @@ class TestHTMLRenderer(unittest.TestCase):
             </body>
         </html>
         """
-        
+
         rendered, links = self.renderer.render_html(html)
-        
+
         # Check image placeholders
         self.assertIn("[IMG1:Company Logo]", rendered)
         self.assertIn("[IMG2:Photo]", rendered)
         self.assertIn("🖼️  Images:", rendered)
         self.assertIn("[IMG1] Company Logo", rendered)
         self.assertIn("→ logo.png", rendered)
-    
+
     def test_html_with_lists(self):
         """Test HTML rendering with ordered and unordered lists."""
         html = """
@@ -117,15 +117,15 @@ class TestHTMLRenderer(unittest.TestCase):
             </body>
         </html>
         """
-        
+
         rendered, links = self.renderer.render_html(html)
-        
+
         # Check list formatting
         self.assertIn("• Unordered item 1", rendered)
         self.assertIn("• Unordered item 2", rendered)
         self.assertIn("1. Ordered item 1", rendered)
         self.assertIn("2. Ordered item 2", rendered)
-    
+
     def test_html_with_table(self):
         """Test HTML table rendering."""
         html = """
@@ -148,9 +148,9 @@ class TestHTMLRenderer(unittest.TestCase):
             </body>
         </html>
         """
-        
+
         rendered, links = self.renderer.render_html(html)
-        
+
         # Check table structure (basic presence)
         self.assertIn("Name", rendered)
         self.assertIn("Age", rendered)
@@ -160,7 +160,7 @@ class TestHTMLRenderer(unittest.TestCase):
         self.assertIn("┌", rendered)
         self.assertIn("│", rendered)
         self.assertIn("└", rendered)
-    
+
     def test_html_with_formatting(self):
         """Test HTML text formatting (bold, italic, code)."""
         html = """
@@ -174,9 +174,9 @@ class TestHTMLRenderer(unittest.TestCase):
             </body>
         </html>
         """
-        
+
         rendered, links = self.renderer.render_html(html)
-        
+
         # Check formatting
         self.assertIn("**bold**", rendered)
         self.assertIn("*italic*", rendered)
@@ -184,7 +184,7 @@ class TestHTMLRenderer(unittest.TestCase):
         self.assertIn("> This is a quote.", rendered)
         self.assertIn("```", rendered)
         self.assertIn("This is preformatted text", rendered)
-    
+
     def test_html_with_headers(self):
         """Test HTML header rendering."""
         html = """
@@ -196,9 +196,9 @@ class TestHTMLRenderer(unittest.TestCase):
             </body>
         </html>
         """
-        
+
         rendered, links = self.renderer.render_html(html)
-        
+
         # Check header formatting
         self.assertIn("🏷️  Header 1", rendered)
         self.assertIn("📌 Header 2", rendered)
@@ -206,27 +206,27 @@ class TestHTMLRenderer(unittest.TestCase):
         # Check underlines for headers
         self.assertIn("===", rendered)  # H1 underline
         self.assertIn("---", rendered)  # H2 underline
-    
+
     def test_html_error_handling(self):
         """Test HTML rendering error handling."""
         # Test with malformed HTML
         malformed_html = "<html><body><p>Unclosed paragraph<body></html>"
-        
+
         rendered, links = self.renderer.render_html(malformed_html)
-        
+
         # Should still render something and not crash
         self.assertIsInstance(rendered, str)
         self.assertIsInstance(links, list)
-    
+
     def test_empty_html(self):
         """Test rendering empty or minimal HTML."""
         empty_html = ""
-        
+
         rendered, links = self.renderer.render_html(empty_html)
-        
+
         self.assertIsInstance(rendered, str)
         self.assertEqual(links, [])
-    
+
     def test_extract_links_only(self):
         """Test link extraction without full rendering."""
         html = """
@@ -237,21 +237,21 @@ class TestHTMLRenderer(unittest.TestCase):
             </body>
         </html>
         """
-        
+
         links = self.renderer.extract_links_only(html)
-        
+
         self.assertEqual(len(links), 2)
-        self.assertEqual(links[0]['url'], 'gopher://test1.com')
-        self.assertEqual(links[0]['text'], 'Link 1')
-        self.assertEqual(links[1]['title'], 'Test')
-    
+        self.assertEqual(links[0]["url"], "gopher://test1.com")
+        self.assertEqual(links[0]["text"], "Link 1")
+        self.assertEqual(links[1]["title"], "Test")
+
     def test_clean_text(self):
         """Test text cleaning functionality."""
         dirty_text = "  \n\t  Multiple   spaces\n\n\tand    newlines  \n  "
         clean_text = self.renderer._clean_text(dirty_text)
-        
+
         self.assertEqual(clean_text, "Multiple spaces and newlines")
-    
+
     def test_skip_script_style_elements(self):
         """Test that script and style elements are skipped."""
         html = """
@@ -265,9 +265,9 @@ class TestHTMLRenderer(unittest.TestCase):
             </body>
         </html>
         """
-        
+
         rendered, links = self.renderer.render_html(html)
-        
+
         # Script and style content should not appear
         self.assertNotIn("color: red", rendered)
         self.assertNotIn("alert", rendered)
@@ -276,24 +276,24 @@ class TestHTMLRenderer(unittest.TestCase):
 
 class TestRenderHTMLToText(unittest.TestCase):
     """Test cases for the convenience function."""
-    
+
     def test_render_html_to_text_function(self):
         """Test the convenience function works correctly."""
         html = "<html><body><h1>Test</h1><p>Content</p></body></html>"
-        
+
         rendered, links = render_html_to_text(html)
-        
+
         self.assertIsInstance(rendered, str)
         self.assertIsInstance(links, list)
         self.assertIn("Test", rendered)
         self.assertIn("Content", rendered)
-    
+
     def test_render_html_to_text_with_links_disabled(self):
         """Test rendering with link extraction disabled."""
         html = '<html><body><a href="test.com">Link</a></body></html>'
-        
+
         rendered, links = render_html_to_text(html, extract_links=False)
-        
+
         self.assertEqual(links, [])
         self.assertIn("Link", rendered)
         self.assertNotIn("[1]", rendered)  # No link numbering
@@ -301,32 +301,31 @@ class TestRenderHTMLToText(unittest.TestCase):
 
 class TestHTMLDetection(unittest.TestCase):
     """Test HTML detection logic for browser integration."""
-    
+
     def test_html_detection_by_doctype(self):
         """Test HTML detection by DOCTYPE."""
-        html = '<!DOCTYPE html><html><body><p>Test</p></body></html>'
-        
-        is_html = ('<!doctype html' in html.lower() or 
-                  '<html' in html.lower() or 
-                  '<body' in html.lower())
-        
+        html = "<!DOCTYPE html><html><body><p>Test</p></body></html>"
+
+        is_html = (
+            "<!doctype html" in html.lower() or "<html" in html.lower() or "<body" in html.lower()
+        )
+
         self.assertTrue(is_html)
-    
+
     def test_html_detection_by_tags(self):
         """Test HTML detection by common tags."""
-        html_with_body = '<body><p>Test</p></body>'
-        html_with_html = '<html><p>Test</p></html>'
-        plain_text = 'This is just plain text'
-        
+        html_with_body = "<body><p>Test</p></body>"
+        html_with_html = "<html><p>Test</p></html>"
+        plain_text = "This is just plain text"
+
         # Test positive cases
-        self.assertTrue('<body' in html_with_body.lower())
-        self.assertTrue('<html' in html_with_html.lower())
-        
+        self.assertTrue("<body" in html_with_body.lower())
+        self.assertTrue("<html" in html_with_html.lower())
+
         # Test negative case
-        self.assertFalse('<html' in plain_text.lower())
-        self.assertFalse('<body' in plain_text.lower())
+        self.assertFalse("<html" in plain_text.lower())
+        self.assertFalse("<body" in plain_text.lower())
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     unittest.main()
-

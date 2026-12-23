@@ -6,16 +6,15 @@ Modern Gopher with custom item type handlers, content processors,
 and UI extensions.
 """
 
+from .base import BasePlugin, ContentProcessor, ItemTypeHandler, ProtocolExtension
 from .manager import PluginManager
-from .base import BasePlugin, ItemTypeHandler, ContentProcessor, ProtocolExtension
 from .registry import PluginRegistry
 
 __all__ = [
-    'PluginManager',
-    'BasePlugin', 
-    'ItemTypeHandler',
-    'ContentProcessor',
-    'ProtocolExtension',
-    'PluginRegistry'
+    "PluginManager",
+    "BasePlugin",
+    "ItemTypeHandler",
+    "ContentProcessor",
+    "ProtocolExtension",
+    "PluginRegistry",
 ]
-
