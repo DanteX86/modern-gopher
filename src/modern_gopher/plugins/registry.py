@@ -33,8 +33,12 @@ class PluginRegistry:
 
         plugin_name = plugin.metadata.name
 
-        if plugin_name in self._plugins:
+        existing = self._plugins.get(plugin_name)
+        if existing is plugin:
+            return
+        if existing is not None:
             logger.warning(f"Plugin '{plugin_name}' is already registered, replacing")
+            self.unregister_plugin(plugin_name)
 
         # Register the plugin
         self._plugins[plugin_name] = plugin

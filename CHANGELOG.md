@@ -19,6 +19,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Improved repository organization and .gitignore
 - Updated development workflows
 
+### Fixed
+- Plugins disabled with `disable_plugin` stay off after a restart, using a new
+  `disabled_plugins` list in `plugins.json`
+- Enabling one plugin no longer turns off all others after a restart
+- Replacing a plugin with one of the same name removes and cleans up the old one
+- Saving plugin settings keeps settings saved earlier
+- An error while enabling one plugin no longer stops the others from starting
+
 ## [0.2.0] - 2025-06-17
 
 ### Added
