@@ -895,9 +895,7 @@ class GopherBrowser:
         """Refresh the current page."""
         if self.current_url:
             # Clear cache for current URL and reload
-            cache_key = self.client._cache_key(self.current_url)
-            if cache_key in self.client.memory_cache:
-                del self.client.memory_cache[cache_key]
+            self.client.remove_from_cache(self.current_url)
             self.navigate_to(self.current_url)
 
     def get_browser_state(self) -> Dict[str, Any]:

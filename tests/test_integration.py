@@ -7,7 +7,7 @@ They can be skipped by running: pytest -m "not integration"
 """
 
 import socket
-import time
+from unittest.mock import patch
 
 import pytest
 
@@ -100,22 +100,17 @@ class TestRealGopherConnections:
         with tempfile.TemporaryDirectory() as cache_dir:
             client = GopherClient(timeout=10, cache_dir=cache_dir)
 
-            # Fetch directory twice - second should be from cache
-            start_time = time.time()
-            items1 = client.fetch_directory(server)
-            first_fetch_time = time.time() - start_time
+            url = f"gopher://{server}/"
 
-            start_time = time.time()
-            items2 = client.fetch_directory(server)
-            second_fetch_time = time.time() - start_time
+            items = client.get_resource(url)
+            assert len(items) > 0
 
-            # Results should be identical
-            assert len(items1) == len(items2)
-
-            # Second fetch should be faster (from cache)
-            # Note: This might not always be true due to network variations
-            # but generally caching should be faster
-            assert second_fetch_time <= first_fetch_time * 2  # Allow some variance
+            # The second request must be answered without contacting the server
+            with patch(
+                "modern_gopher.core.client.request_gopher_resource",
+                side_effect=AssertionError("the cache was not used"),
+            ):
+                assert client.get_resource(url) == items
 
     def test_url_parsing_and_fetching(self):
         """Test URL parsing and fetching integration."""

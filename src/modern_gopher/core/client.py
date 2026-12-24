@@ -292,6 +292,30 @@ class GopherClient:
         except (OSError, TypeError) as e:
             logger.warning(f"Error writing to cache: {e}")
 
+    def remove_from_cache(self, url: Union[str, GopherURL]) -> None:
+        """
+        Remove a URL from the memory and disk caches.
+
+        Args:
+            url: URL to forget
+        """
+        # Pages are cached under their parsed URL, which can differ from the text given
+        if isinstance(url, str):
+            url = parse_gopher_url(url)
+
+        key = self._cache_key(url)
+        self.memory_cache.pop(key, None)
+        if not self.cache_dir:
+            return
+
+        for extension in ("json", "data"):
+            try:
+                os.remove(os.path.join(self.cache_dir, f"{key}.{extension}"))
+            except FileNotFoundError:
+                pass
+            except OSError as e:
+                logger.warning(f"Could not remove cached file: {e}")
+
     def fetch_directory(
         self, host: str, selector: str = "", port: int = DEFAULT_GOPHER_PORT, use_ssl: bool = False
     ) -> List[GopherItem]:

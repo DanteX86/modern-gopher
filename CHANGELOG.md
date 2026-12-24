@@ -26,6 +26,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replacing a plugin with one of the same name removes and cleans up the old one
 - Saving plugin settings keeps settings saved earlier
 - An error while enabling one plugin no longer stops the others from starting
+- Refreshing a page in the browser loads it from the server again instead of showing
+  the copy saved on disk
 
 ## [0.2.0] - 2025-06-17
 
